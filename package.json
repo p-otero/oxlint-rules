@@ -1,10 +1,17 @@
 {
   "name": "@p-otero/oxlint-rules",
   "version": "0.1.0",
-  "private": true,
   "type": "module",
   "description": "Oxlint rules and layered presets: base, react, ui-tailwind and an optional effect layer.",
   "license": "MIT",
+  "homepage": "https://github.com/p-otero/oxlint-rules#readme",
+  "bugs": {
+    "url": "https://github.com/p-otero/oxlint-rules/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/p-otero/oxlint-rules.git"
+  },
   "exports": {
     ".": {
       "types": "./dist/plugin.d.ts",
@@ -19,6 +26,10 @@
     "README.md",
     "AGENTS.md"
   ],
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
     "build:check": "bun run build && git diff --exit-code -- dist",

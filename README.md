@@ -5,7 +5,16 @@ Oxlint rules and layered presets shared across our repositories: `base`,
 
 ## Install
 
-Pin a commit SHA; do not use a branch or tag:
+From npm, at an exact version:
+
+```sh
+npm install -D -E @p-otero/oxlint-rules@<version> oxlint@1.92.0
+```
+
+Each release is published from GitHub Actions with npm provenance.
+
+To use a commit that isn't released yet, pin its SHA; do not use a branch or
+tag:
 
 ```json
 {

@@ -19,3 +19,11 @@ bun run verify
 
 Runs the repo's own base preset plus plugin with `oxlint --deny-warnings`,
 `bun fmt --check`, `tsc --noEmit`, and `bun test`.
+
+## Release
+
+Bump `version` in `package.json`, commit, then publish a GitHub release tagged
+`v<version>`. `.github/workflows/npm.yml` checks the tag against the version,
+skips a version npm already has, runs `verify`, packs, and publishes with
+provenance; the `NPM_TOKEN` secret is used in that step only. To retry, run the
+workflow from the release's tag.
