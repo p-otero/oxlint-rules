@@ -1,4 +1,4 @@
-# @p-otero/oxlint-rules
+# @eskais/oxlint-rules
 
 Oxlint rules and layered presets shared across our repositories: `base`,
 `react`, `react-agents`, `ui-tailwind`, and an optional `effect` layer.
@@ -8,7 +8,7 @@ Oxlint rules and layered presets shared across our repositories: `base`,
 From npm, at an exact version:
 
 ```sh
-npm install -D -E @p-otero/oxlint-rules@<version> oxlint@1.92.0
+npm install -D -E @eskais/oxlint-rules@<version> oxlint@1.92.0
 ```
 
 Each release is published from GitHub Actions with npm provenance.
@@ -19,7 +19,7 @@ tag:
 ```json
 {
   "devDependencies": {
-    "@p-otero/oxlint-rules": "github:p-otero/oxlint-rules#<sha>",
+    "@eskais/oxlint-rules": "github:p-otero/oxlint-rules#<sha>",
     "oxlint": "1.92.0"
   }
 }
@@ -35,10 +35,10 @@ refuses `.ts` files under `node_modules`.
 ```json
 {
   "extends": [
-    "./node_modules/@p-otero/oxlint-rules/presets/base.json",
-    "./node_modules/@p-otero/oxlint-rules/presets/react.json"
+    "./node_modules/@eskais/oxlint-rules/presets/base.json",
+    "./node_modules/@eskais/oxlint-rules/presets/react.json"
   ],
-  "jsPlugins": ["./node_modules/@p-otero/oxlint-rules/dist/plugin.js"]
+  "jsPlugins": ["./node_modules/@eskais/oxlint-rules/dist/plugin.js"]
 }
 ```
 
@@ -171,11 +171,11 @@ based `react/no-deriving-state-in-effects` and
 ```json
 {
   "extends": [
-    "./node_modules/@p-otero/oxlint-rules/presets/base.json",
-    "./node_modules/@p-otero/oxlint-rules/presets/react.json",
-    "./node_modules/@p-otero/oxlint-rules/presets/react-agents.json"
+    "./node_modules/@eskais/oxlint-rules/presets/base.json",
+    "./node_modules/@eskais/oxlint-rules/presets/react.json",
+    "./node_modules/@eskais/oxlint-rules/presets/react-agents.json"
   ],
-  "jsPlugins": ["./node_modules/@p-otero/oxlint-rules/dist/plugin.js"],
+  "jsPlugins": ["./node_modules/@eskais/oxlint-rules/dist/plugin.js"],
   "rules": {
     "p-otero/no-effect-outside-hooks": [
       "error",
@@ -201,7 +201,7 @@ maintainer, no npm provenance and frequent releases, so review each bump.
 ```json
 {
   "jsPlugins": [
-    "./node_modules/@p-otero/oxlint-rules/dist/plugin.js",
+    "./node_modules/@eskais/oxlint-rules/dist/plugin.js",
     "eslint-plugin-react-you-might-not-need-an-effect"
   ],
   "rules": {
@@ -220,10 +220,10 @@ maintainer, no npm provenance and frequent releases, so review each bump.
 ```json
 {
   "extends": [
-    "./node_modules/@p-otero/oxlint-rules/presets/base.json",
-    "./node_modules/@p-otero/oxlint-rules/presets/typescript-strict.json"
+    "./node_modules/@eskais/oxlint-rules/presets/base.json",
+    "./node_modules/@eskais/oxlint-rules/presets/typescript-strict.json"
   ],
-  "jsPlugins": ["./node_modules/@p-otero/oxlint-rules/dist/plugin.js"],
+  "jsPlugins": ["./node_modules/@eskais/oxlint-rules/dist/plugin.js"],
   "options": { "typeAware": true }
 }
 ```
@@ -239,10 +239,10 @@ them.
 ```json
 {
   "extends": [
-    "./node_modules/@p-otero/oxlint-rules/presets/base.json",
-    "./node_modules/@p-otero/oxlint-rules/presets/effect.json"
+    "./node_modules/@eskais/oxlint-rules/presets/base.json",
+    "./node_modules/@eskais/oxlint-rules/presets/effect.json"
   ],
-  "jsPlugins": ["./node_modules/@p-otero/oxlint-rules/dist/plugin.js"],
+  "jsPlugins": ["./node_modules/@eskais/oxlint-rules/dist/plugin.js"],
   "options": { "typeAware": true }
 }
 ```
@@ -265,7 +265,7 @@ optional. Add it next to the presets:
 ```json
 {
   "jsPlugins": [
-    "./node_modules/@p-otero/oxlint-rules/dist/plugin.js",
+    "./node_modules/@eskais/oxlint-rules/dist/plugin.js",
     "@shadcn/lint"
   ],
   "rules": {

@@ -36,7 +36,7 @@ jobs:
             exit 1
           fi
           # Security: only a 404 means npm lacks the version; an outage must not be read as "not published".
-          status=$(curl --silent --output /dev/null --write-out '%{http_code}' "https://registry.npmjs.org/@p-otero%2Foxlint-rules/$version")
+          status=$(curl --silent --output /dev/null --write-out '%{http_code}' "https://registry.npmjs.org/@eskais%2Foxlint-rules/$version")
           case "$status" in
             200) published=true ;;
             404) published=false ;;
