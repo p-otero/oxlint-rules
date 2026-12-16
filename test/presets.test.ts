@@ -200,7 +200,7 @@ describe("presets", () => {
       const packageDirectory = path.join(
         directory,
         "node_modules",
-        "@p-otero",
+        "@eskais",
         "oxlint-rules",
       );
       mkdirSync(packageDirectory, { recursive: true });
@@ -227,10 +227,10 @@ describe("presets", () => {
         path.join(directory, ".oxlintrc.json"),
         JSON.stringify({
           extends: [
-            "./node_modules/@p-otero/oxlint-rules/presets/base.json",
-            "./node_modules/@p-otero/oxlint-rules/presets/react.json",
+            "./node_modules/@eskais/oxlint-rules/presets/base.json",
+            "./node_modules/@eskais/oxlint-rules/presets/react.json",
           ],
-          jsPlugins: ["./node_modules/@p-otero/oxlint-rules/dist/plugin.js"],
+          jsPlugins: ["./node_modules/@eskais/oxlint-rules/dist/plugin.js"],
         }),
       );
       mkdirSync(path.join(directory, "src"), { recursive: true });

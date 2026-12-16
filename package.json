@@ -1,5 +1,5 @@
 {
-  "name": "@p-otero/oxlint-rules",
+  "name": "@eskais/oxlint-rules",
   "version": "0.1.0",
   "type": "module",
   "description": "Oxlint rules and layered presets: base, react, ui-tailwind and an optional effect layer.",

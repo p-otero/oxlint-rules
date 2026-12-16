@@ -3,7 +3,7 @@
   "configVersion": 1,
   "workspaces": {
     "": {
-      "name": "@p-otero/oxlint-rules",
+      "name": "@eskais/oxlint-rules",
       "dependencies": {
         "@oxlint/plugins": "1.92.0",
         "oxc-parser": "0.158.0",
