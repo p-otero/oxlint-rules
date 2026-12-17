@@ -1,6 +1,6 @@
 {
   "name": "@eskais/oxlint-rules",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "type": "module",
   "description": "Oxlint rules and layered presets: base, react, ui-tailwind and an optional effect layer.",
   "license": "MIT",

@@ -317,6 +317,13 @@ reports `addEventListener`, `addListener` and `subscribe` calls (`methods`) in a
 Effect whose listener sets state; user-input events such as `keydown` and
 `click` are skipped (`ignoreEvents` replaces that list).
 
+`no-loose-semantic-literals` pools the strings of every `as const` object a
+file under `roots` exports (`export const X = … as const`, or a `const` exported
+through `export { X }`) and reports a union of two or more string literals, a
+pooled string in an equality comparison and a pooled string literal type. It
+leaves alone the operand of `typeof x === "…"` and the keys in `Pick` and
+`Omit`, which name the language's types and an object's properties.
+
 `no-latest-ref-effect` checks Effects without a deps array; set
 `checkDependencyArrays` to also report `useEffect(() => { ref.current = value; }, [value])`.
 
