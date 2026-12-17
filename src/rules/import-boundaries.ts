@@ -24,7 +24,13 @@ const RESOLVE_SUFFIXES = [
   "/index.mjs",
 ];
 
-type DependencyType = "core" | "local" | "npm";
+export const DependencyType = {
+  core: "core",
+  local: "local",
+  npm: "npm",
+} as const;
+export type DependencyType =
+  (typeof DependencyType)[keyof typeof DependencyType];
 
 type Boundary = {
   id: string;
@@ -84,24 +90,24 @@ function describeTarget(
     const bare = specifier.replace(/^node:/u, "");
     return {
       targets: [isBuiltin(bare) ? bare : specifier],
-      dependencyTypes: ["core"],
+      dependencyTypes: [DependencyType.core],
     };
   }
   if (specifier.startsWith(".")) {
     return {
       targets: [resolveRelative(fromFile, specifier)],
-      dependencyTypes: ["local"],
+      dependencyTypes: [DependencyType.local],
     };
   }
   for (const [name, folder] of Object.entries(workspacePackages)) {
     if (specifier === name || specifier.startsWith(`${name}/`)) {
       return {
         targets: [specifier, folder + specifier.slice(name.length)],
-        dependencyTypes: ["local"],
+        dependencyTypes: [DependencyType.local],
       };
     }
   }
-  return { targets: [specifier], dependencyTypes: ["npm"] };
+  return { targets: [specifier], dependencyTypes: [DependencyType.npm] };
 }
 
 function violatedBoundaries(
@@ -183,7 +189,7 @@ export default defineRule({
                 to: { type: "string" },
                 dependencyTypes: {
                   type: "array",
-                  items: { enum: ["core", "local", "npm"] },
+                  items: { enum: Object.values(DependencyType) },
                 },
               },
               additionalProperties: false,

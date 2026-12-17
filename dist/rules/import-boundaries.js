@@ -21,6 +21,11 @@ const RESOLVE_SUFFIXES = [
     "/index.js",
     "/index.mjs",
 ];
+export const DependencyType = {
+    core: "core",
+    local: "local",
+    npm: "npm",
+};
 const optionalRegExp = (source) => source === undefined ? undefined : new RegExp(source, "u");
 const isFile = (candidate) => existsSync(candidate) && statSync(candidate).isFile();
 function resolveRelative(fromFile, specifier) {
@@ -43,24 +48,24 @@ function describeTarget(fromFile, specifier, workspacePackages) {
         const bare = specifier.replace(/^node:/u, "");
         return {
             targets: [isBuiltin(bare) ? bare : specifier],
-            dependencyTypes: ["core"],
+            dependencyTypes: [DependencyType.core],
         };
     }
     if (specifier.startsWith(".")) {
         return {
             targets: [resolveRelative(fromFile, specifier)],
-            dependencyTypes: ["local"],
+            dependencyTypes: [DependencyType.local],
         };
     }
     for (const [name, folder] of Object.entries(workspacePackages)) {
         if (specifier === name || specifier.startsWith(`${name}/`)) {
             return {
                 targets: [specifier, folder + specifier.slice(name.length)],
-                dependencyTypes: ["local"],
+                dependencyTypes: [DependencyType.local],
             };
         }
     }
-    return { targets: [specifier], dependencyTypes: ["npm"] };
+    return { targets: [specifier], dependencyTypes: [DependencyType.npm] };
 }
 function violatedBoundaries(boundaries, fromFile, specifier, workspacePackages) {
     const target = describeTarget(fromFile, specifier, workspacePackages);
@@ -125,7 +130,7 @@ export default defineRule({
                                 to: { type: "string" },
                                 dependencyTypes: {
                                     type: "array",
-                                    items: { enum: ["core", "local", "npm"] },
+                                    items: { enum: Object.values(DependencyType) },
                                 },
                             },
                             additionalProperties: false,

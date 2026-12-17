@@ -4,6 +4,10 @@ import { effectCall, findVariable, isParameterBinding } from "../effects.js";
 const DEFAULT_PATTERN = "^on[A-Z]";
 const FUNCTION_TYPE_NAMES = /^(Function|VoidFunction|Dispatch)$|(Handler|Callback|Listener)$/u;
 const NULLISH_TYPES = new Set(["TSNullKeyword", "TSUndefinedKeyword"]);
+export const TypeVerdict = {
+    function: "function",
+    other: "other",
+};
 const message = (dependency, hook) => {
     const event = `${dependency.replace(/^props\./u, "")}Event`;
     return (`\`${dependency}\` is a callback prop in the dependencies of this \`${hook}\`. ` +
@@ -60,11 +64,11 @@ function membersType(members, key) {
         if (getPropertyName(member.key) !== key)
             continue;
         if (member.type === "TSMethodSignature")
-            return "function";
+            return TypeVerdict.function;
         if (member.type === "TSPropertySignature") {
             return isFunctionType(member.typeAnnotation?.typeAnnotation)
-                ? "function"
-                : "other";
+                ? TypeVerdict.function
+                : TypeVerdict.other;
         }
     }
     return undefined;
@@ -115,7 +119,7 @@ function declaredType(context, variable) {
         const type = annotationOf(binding);
         if (type === undefined)
             return undefined;
-        return isFunctionType(type) ? "function" : "other";
+        return isFunctionType(type) ? TypeVerdict.function : TypeVerdict.other;
     }
     const key = getPropertyName(property.key);
     if (key === undefined)
@@ -130,7 +134,8 @@ function declaredType(context, variable) {
     }
     return undefined;
 }
-const isCallbackProp = (name, verdict, pattern) => verdict === "function" || (verdict === undefined && pattern.test(name));
+const isCallbackProp = (name, verdict, pattern) => verdict === TypeVerdict.function ||
+    (verdict === undefined && pattern.test(name));
 export default defineRule({
     meta: {
         type: "problem",

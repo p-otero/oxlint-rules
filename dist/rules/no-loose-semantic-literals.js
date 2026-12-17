@@ -7,8 +7,11 @@ const SOURCE_FILE = /\.[cm]?[jt]sx?$/u;
 const TEST_FILE = /\.test\.[cm]?[jt]sx?$/u;
 const COMPARISON_OPERATORS = new Set(["==", "===", "!=", "!=="]);
 const DEFAULT_SKIP_DIRECTORIES = [
+    ".git",
     "node_modules",
     "dist",
+    "build",
+    ".next",
     "out",
     "coverage",
     "fixtures",
