@@ -106,3 +106,70 @@ describe("p-otero/no-loose-semantic-literals", () => {
     { filename: "src/test/helper.test.ts" },
   );
 });
+
+const kind = `export const Kind = { function: "function", key: "key" } as const;
+`;
+const tone = `const Tone = { success: "success", neutral: "neutral" } as const;
+
+export { Tone };
+`;
+
+const precise = createRuleHarness("p-otero/no-loose-semantic-literals", {
+  ruleOptions: [{ roots: ["src"] }],
+  files: { "src/kind.ts": kind, "src/tone.ts": tone },
+});
+
+describe("p-otero/no-loose-semantic-literals precision", () => {
+  precise.valid(
+    "allows the operand of a typeof comparison",
+    `export const call = (value: unknown) => typeof value === "function";`,
+    { filename: "src/use.ts" },
+  );
+
+  precise.valid(
+    "allows property keys in Pick and Omit",
+    `
+      type Row = { key: string; label: string };
+      export type Keyed = Pick<Row, "key">;
+      export type Rest = Omit<Row, "key" | "label">;
+    `,
+    { filename: "src/use.ts" },
+  );
+
+  precise.valid(
+    "allows the values of an object exported through a list",
+    tone,
+    { filename: "src/tone.ts", lint: ["src/tone.ts"] },
+  );
+
+  precise.invalid(
+    "reports a value of an object exported through a list",
+    `export const done = (tone: string) => tone === "success";`,
+    (output) => {
+      expect(output).toContain('loose semantic literal "success"');
+    },
+    { filename: "src/use.ts" },
+  );
+
+  precise.invalid(
+    "still reports a comparison that isn't on typeof",
+    `export const isKey = (value: string) => value === "key";`,
+    (output) => {
+      expect(output).toContain('loose semantic literal "key"');
+    },
+    { filename: "src/use.ts" },
+  );
+
+  precise.invalid(
+    "still reports a semantic literal in Extract",
+    `
+      import { Kind } from "./kind.ts";
+
+      export type OnlyKey = Extract<(typeof Kind)[keyof typeof Kind], "key">;
+    `,
+    (output) => {
+      expect(output).toContain('loose semantic literal "key"');
+    },
+    { filename: "src/use.ts" },
+  );
+});

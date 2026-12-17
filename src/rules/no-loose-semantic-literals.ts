@@ -7,6 +7,8 @@ import { projectPath } from "../paths.ts";
 
 const SOURCE_FILE = /\.[cm]?[jt]sx?$/u;
 const TEST_FILE = /\.test\.[cm]?[jt]sx?$/u;
+const CONST_ASSERTION = /\bas\s+const\b/u;
+const KEY_UTILITY_TYPES = new Set(["Pick", "Omit"]);
 const COMPARISON_OPERATORS = new Set(["==", "===", "!=", "!=="]);
 const DEFAULT_SKIP_DIRECTORIES = [
   ".git",
@@ -97,40 +99,69 @@ function walk(node: unknown, visit: (node: OxcNode) => void): void {
   }
 }
 
+function isConstAssertion(init: unknown): init is OxcNode {
+  if (!isNode(init) || init.type !== "TSAsExpression") return false;
+  const annotation = init.typeAnnotation;
+  if (!isNode(annotation) || annotation.type !== "TSTypeReference") {
+    return false;
+  }
+  const typeName = annotation.typeName;
+  return (
+    isNode(typeName) &&
+    typeName.type === "Identifier" &&
+    typeName.name === "const" &&
+    !annotation.typeArguments
+  );
+}
+
+function declarators(statement: OxcNode): OxcNode[] {
+  if (statement.type !== "VariableDeclaration") return [];
+  if (!Array.isArray(statement.declarations)) return [];
+  return statement.declarations.filter(isNode);
+}
+
+function declaredName(declarator: OxcNode): string | undefined {
+  const id = declarator.id;
+  return isNode(id) && id.type === "Identifier" && typeof id.name === "string"
+    ? id.name
+    : undefined;
+}
+
+function listedExports(body: unknown[]): Set<string> {
+  const names = new Set<string>();
+  for (const statement of body) {
+    if (
+      !isNode(statement) ||
+      statement.type !== "ExportNamedDeclaration" ||
+      statement.source ||
+      !Array.isArray(statement.specifiers)
+    ) {
+      continue;
+    }
+    for (const specifier of statement.specifiers) {
+      if (!isNode(specifier) || !isNode(specifier.local)) continue;
+      const local = specifier.local;
+      if (local.type === "Identifier" && typeof local.name === "string") {
+        names.add(local.name);
+      }
+    }
+  }
+  return names;
+}
+
 function exportedConstInitializers(program: OxcNode): OxcNode[] {
   const initializers: OxcNode[] = [];
   if (!Array.isArray(program.body)) return initializers;
+  const listed = listedExports(program.body);
   for (const statement of program.body) {
-    if (!isNode(statement) || statement.type !== "ExportNamedDeclaration") {
-      continue;
-    }
-    const declaration = statement.declaration;
-    if (!isNode(declaration) || declaration.type !== "VariableDeclaration") {
-      continue;
-    }
-    if (!Array.isArray(declaration.declarations)) continue;
-    for (const declarator of declaration.declarations) {
-      if (!isNode(declarator) || !isNode(declarator.init)) continue;
-      const init = declarator.init;
-      if (init.type !== "TSAsExpression" || !isNode(init.typeAnnotation)) {
-        continue;
-      }
-      const annotation = init.typeAnnotation;
-      if (
-        annotation.type !== "TSTypeReference" ||
-        !isNode(annotation.typeName)
-      ) {
-        continue;
-      }
-      const typeName = annotation.typeName;
-      if (
-        typeName.type !== "Identifier" ||
-        typeName.name !== "const" ||
-        annotation.typeArguments
-      ) {
-        continue;
-      }
-      initializers.push(init);
+    if (!isNode(statement)) continue;
+    const exported = statement.type === "ExportNamedDeclaration";
+    const declaration = exported ? statement.declaration : statement;
+    if (!isNode(declaration)) continue;
+    for (const declarator of declarators(declaration)) {
+      const name = declaredName(declarator);
+      if (!exported && (name === undefined || !listed.has(name))) continue;
+      if (isConstAssertion(declarator.init)) initializers.push(declarator.init);
     }
   }
   return initializers;
@@ -170,7 +201,9 @@ function semanticValues(options: NormalizedOptions): Set<string> {
     const directory = path.resolve(process.cwd(), root);
     if (!existsSync(directory)) continue;
     for (const file of listSourceFiles(directory, options)) {
-      const parsed = parseSync(file, readFileSync(file, "utf8"));
+      const source = readFileSync(file, "utf8");
+      if (!CONST_ASSERTION.test(source)) continue;
+      const parsed = parseSync(file, source);
       for (const initializer of exportedConstInitializers(
         parsed.program as unknown as OxcNode,
       )) {
@@ -182,6 +215,26 @@ function semanticValues(options: NormalizedOptions): Set<string> {
   }
   semanticValuesByOptions.set(key, values);
   return values;
+}
+
+const isTypeofOperand = (node: ESTree.Node) =>
+  node.type === "UnaryExpression" && node.operator === "typeof";
+
+function namesUtilityKey(node: ESTree.Node): boolean {
+  let child: ESTree.Node = node;
+  let parent = node.parent;
+  while (parent?.type === "TSUnionType") {
+    child = parent;
+    parent = parent.parent;
+  }
+  if (parent?.type !== "TSTypeParameterInstantiation") return false;
+  const reference = parent.parent;
+  return (
+    reference?.type === "TSTypeReference" &&
+    reference.typeName.type === "Identifier" &&
+    KEY_UTILITY_TYPES.has(reference.typeName.name) &&
+    parent.params[1] === child
+  );
 }
 
 export default defineRule({
@@ -256,6 +309,7 @@ export default defineRule({
       },
       BinaryExpression(node) {
         if (!COMPARISON_OPERATORS.has(node.operator)) return;
+        if (isTypeofOperand(node.left) || isTypeofOperand(node.right)) return;
         for (const side of [node.left, node.right]) {
           if (side.type === "Literal" && typeof side.value === "string") {
             reportLoose(side);
@@ -265,7 +319,8 @@ export default defineRule({
       TSLiteralType(node) {
         if (
           node.literal.type === "Literal" &&
-          typeof node.literal.value === "string"
+          typeof node.literal.value === "string" &&
+          !namesUtilityKey(node)
         ) {
           reportLoose(node.literal);
         }
