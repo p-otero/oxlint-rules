@@ -96,7 +96,9 @@ Apply rules to part of the tree with `overrides`:
   `unicorn/no-useless-spread`; `unicorn/no-useless-fallback-in-spread`;
   `unicorn/require-module-specifiers`; `max-lines` 400 ignoring blank lines and
   comments; `p-otero/no-low-value-comments`;
-  `p-otero/require-suppression-reason`; `p-otero/no-global-error`.
+  `p-otero/require-suppression-reason`; `p-otero/no-global-error`;
+  `p-otero/no-loose-semantic-literals` over the whole project (narrow it with
+  `roots`).
   `p-otero/namespace-node-imports` is
   available but off.
 - `react.json`: the React hook, purity, refs, immutability, set-state,

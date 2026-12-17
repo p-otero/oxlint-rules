@@ -14,7 +14,12 @@ const FUNCTION_TYPE_NAMES =
 const NULLISH_TYPES = new Set(["TSNullKeyword", "TSUndefinedKeyword"]);
 
 type Options = { pattern?: string };
-type TypeVerdict = "function" | "other" | undefined;
+export const TypeVerdict = {
+  function: "function",
+  other: "other",
+} as const;
+export type TypeVerdict =
+  (typeof TypeVerdict)[keyof typeof TypeVerdict] | undefined;
 
 const message = (dependency: string, hook: string) => {
   const event = `${dependency.replace(/^props\./u, "")}Event`;
@@ -85,11 +90,11 @@ function membersType(
 ): TypeVerdict {
   for (const member of members) {
     if (getPropertyName((member as { key?: unknown }).key) !== key) continue;
-    if (member.type === "TSMethodSignature") return "function";
+    if (member.type === "TSMethodSignature") return TypeVerdict.function;
     if (member.type === "TSPropertySignature") {
       return isFunctionType(member.typeAnnotation?.typeAnnotation)
-        ? "function"
-        : "other";
+        ? TypeVerdict.function
+        : TypeVerdict.other;
     }
   }
   return undefined;
@@ -146,7 +151,7 @@ function declaredType(context: Context, variable: Variable): TypeVerdict {
     if (def.type !== "Parameter") return undefined;
     const type = annotationOf(binding);
     if (type === undefined) return undefined;
-    return isFunctionType(type) ? "function" : "other";
+    return isFunctionType(type) ? TypeVerdict.function : TypeVerdict.other;
   }
   const key = getPropertyName(property.key);
   if (key === undefined) return undefined;
@@ -164,7 +169,8 @@ function declaredType(context: Context, variable: Variable): TypeVerdict {
 }
 
 const isCallbackProp = (name: string, verdict: TypeVerdict, pattern: RegExp) =>
-  verdict === "function" || (verdict === undefined && pattern.test(name));
+  verdict === TypeVerdict.function ||
+  (verdict === undefined && pattern.test(name));
 
 export default defineRule({
   meta: {
