@@ -7,6 +7,8 @@ const SOURCE_FILE = /\.[cm]?[jt]sx?$/u;
 const TEST_FILE = /\.test\.[cm]?[jt]sx?$/u;
 const CONST_ASSERTION = /\bas\s+const\b/u;
 const KEY_UTILITY_TYPES = new Set(["Pick", "Omit"]);
+const ELEMENT_TYPES = /^(ComponentProps(WithRef|WithoutRef)?|HTMLAttributes|DetailedHTMLProps|ElementRef|ComponentRef)$/u;
+const ELEMENT_MAPS = /^(IntrinsicElements|HTMLElementTagNameMap|SVGElementTagNameMap|MathMLElementTagNameMap|HTMLElementDeprecatedTagNameMap)$/u;
 const COMPARISON_OPERATORS = new Set(["==", "===", "!=", "!=="]);
 const DEFAULT_SKIP_DIRECTORIES = [
     ".git",
@@ -152,6 +154,25 @@ function listSourceFiles(directory, options) {
     }
     return files;
 }
+const valuesByFile = new Map();
+function fileValues(file) {
+    const cached = valuesByFile.get(file);
+    if (cached !== undefined)
+        return cached;
+    const source = readFileSync(file, "utf8");
+    const values = [];
+    if (CONST_ASSERTION.test(source)) {
+        const parsed = parseSync(file, source);
+        for (const initializer of exportedConstInitializers(parsed.program)) {
+            walk(initializer.expression, (node) => {
+                if (isStringLiteral(node))
+                    values.push(node.value);
+            });
+        }
+    }
+    valuesByFile.set(file, values);
+    return values;
+}
 const semanticValuesByOptions = new Map();
 function semanticValues(options) {
     const key = JSON.stringify([
@@ -169,22 +190,42 @@ function semanticValues(options) {
         if (!existsSync(directory))
             continue;
         for (const file of listSourceFiles(directory, options)) {
-            const source = readFileSync(file, "utf8");
-            if (!CONST_ASSERTION.test(source))
-                continue;
-            const parsed = parseSync(file, source);
-            for (const initializer of exportedConstInitializers(parsed.program)) {
-                walk(initializer.expression, (node) => {
-                    if (isStringLiteral(node))
-                        values.add(node.value);
-                });
-            }
+            for (const value of fileValues(file))
+                values.add(value);
         }
     }
     semanticValuesByOptions.set(key, values);
     return values;
 }
 const isTypeofOperand = (node) => node.type === "UnaryExpression" && node.operator === "typeof";
+const lastName = (name) => {
+    if (name.type === "Identifier")
+        return name.name;
+    if (name.type === "TSQualifiedName")
+        return name.right.name;
+    return undefined;
+};
+function namesElement(node) {
+    let child = node;
+    let parent = node.parent;
+    while (parent?.type === "TSUnionType") {
+        child = parent;
+        parent = parent.parent;
+    }
+    if (parent?.type === "TSIndexedAccessType" &&
+        parent.indexType === child &&
+        parent.objectType.type === "TSTypeReference") {
+        const name = lastName(parent.objectType.typeName);
+        return name !== undefined && ELEMENT_MAPS.test(name);
+    }
+    if (parent?.type !== "TSTypeParameterInstantiation")
+        return false;
+    const reference = parent.parent;
+    if (reference?.type !== "TSTypeReference")
+        return false;
+    const name = lastName(reference.typeName);
+    return name !== undefined && ELEMENT_TYPES.test(name);
+}
 function namesUtilityKey(node) {
     let child = node;
     let parent = node.parent;
@@ -271,7 +312,8 @@ export default defineRule({
             TSLiteralType(node) {
                 if (node.literal.type === "Literal" &&
                     typeof node.literal.value === "string" &&
-                    !namesUtilityKey(node)) {
+                    !namesUtilityKey(node) &&
+                    !namesElement(node)) {
                     reportLoose(node.literal);
                 }
             },

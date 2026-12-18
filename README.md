@@ -322,7 +322,9 @@ file under `roots` exports (`export const X = … as const`, or a `const` export
 through `export { X }`) and reports a union of two or more string literals, a
 pooled string in an equality comparison and a pooled string literal type. It
 leaves alone the operand of `typeof x === "…"` and the keys in `Pick` and
-`Omit`, which name the language's types and an object's properties.
+`Omit`, which name the language's types and an object's properties, and a tag
+name given to an element's prop types (`ComponentProps<"section">`,
+`JSX.IntrinsicElements["button"]`, `HTMLElementTagNameMap["dialog"]`).
 
 `no-latest-ref-effect` checks Effects without a deps array; set
 `checkDependencyArrays` to also report `useEffect(() => { ref.current = value; }, [value])`.
