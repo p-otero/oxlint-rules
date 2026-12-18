@@ -107,7 +107,7 @@ describe("p-otero/no-loose-semantic-literals", () => {
   );
 });
 
-const kind = `export const Kind = { function: "function", key: "key" } as const;
+const kind = `export const Kind = { function: "function", key: "key", section: "section", button: "button" } as const;
 `;
 const tone = `const Tone = { success: "success", neutral: "neutral" } as const;
 
@@ -133,6 +133,28 @@ describe("p-otero/no-loose-semantic-literals precision", () => {
       export type Keyed = Pick<Row, "key">;
       export type Rest = Omit<Row, "key" | "label">;
     `,
+    { filename: "src/use.ts" },
+  );
+
+  precise.valid(
+    "allows tag names given to the element prop types",
+    `
+      import type { ComponentProps, ComponentPropsWithoutRef } from "react";
+
+      export type SectionProps = ComponentProps<"section">;
+      export type ButtonProps = React.ComponentPropsWithoutRef<"button" | "section">;
+      export type Tag = JSX.IntrinsicElements["section"];
+      export type Button = HTMLElementTagNameMap["button"];
+    `,
+    { filename: "src/use.tsx" },
+  );
+
+  precise.invalid(
+    "still reports a tag name used as a value",
+    `export const isSection = (tag: string) => tag === "section";`,
+    (output) => {
+      expect(output).toContain('loose semantic literal "section"');
+    },
     { filename: "src/use.ts" },
   );
 
