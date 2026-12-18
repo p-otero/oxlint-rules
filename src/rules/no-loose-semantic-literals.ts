@@ -10,7 +10,7 @@ const TEST_FILE = /\.test\.[cm]?[jt]sx?$/u;
 const CONST_ASSERTION = /\bas\s+const\b/u;
 const KEY_UTILITY_TYPES = new Set(["Pick", "Omit"]);
 const ELEMENT_TYPES =
-  /^(ComponentProps(WithRef|WithoutRef)?|HTMLAttributes|DetailedHTMLProps|ElementRef|ComponentRef)$/u;
+  /(Props(WithRef|WithoutRef)?|Attributes)$|^(ElementRef|ComponentRef)$/u;
 const ELEMENT_MAPS =
   /^(IntrinsicElements|HTMLElementTagNameMap|SVGElementTagNameMap|MathMLElementTagNameMap|HTMLElementDeprecatedTagNameMap)$/u;
 const COMPARISON_OPERATORS = new Set(["==", "===", "!=", "!=="]);
