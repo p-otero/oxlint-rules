@@ -145,6 +145,7 @@ describe("p-otero/no-loose-semantic-literals precision", () => {
       export type ButtonProps = React.ComponentPropsWithoutRef<"button" | "section">;
       export type Tag = JSX.IntrinsicElements["section"];
       export type Button = HTMLElementTagNameMap["button"];
+      export type Part = PartProps<"section">;
     `,
     { filename: "src/use.tsx" },
   );

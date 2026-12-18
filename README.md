@@ -323,7 +323,8 @@ through `export { X }`) and reports a union of two or more string literals, a
 pooled string in an equality comparison and a pooled string literal type. It
 leaves alone the operand of `typeof x === "…"` and the keys in `Pick` and
 `Omit`, which name the language's types and an object's properties, and a tag
-name given to an element's prop types (`ComponentProps<"section">`,
+name given to an element's prop types (any `…Props` or `…Attributes` type:
+`ComponentProps<"section">`, `PartProps<"nav">`,
 `JSX.IntrinsicElements["button"]`, `HTMLElementTagNameMap["dialog"]`).
 
 `no-latest-ref-effect` checks Effects without a deps array; set
